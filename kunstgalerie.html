@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kunstgalerie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Work+Sans:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #faf8f5;
+            --bg-card: #ffffff;
+            --text-primary: #2a2520;
+            --text-secondary: #6b6560;
+            --accent: #8b6f47;
+            --border: #e5dfd6;
+            --shadow: rgba(42, 37, 32, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 3rem 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4rem;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .upload-section {
+            background: var(--bg-card);
+            border: 2px dashed var(--border);
+            border-radius: 2px;
+            padding: 3rem;
+            margin-bottom: 4rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 0.2s forwards;
+        }
+
+        .upload-section:hover {
+            border-color: var(--accent);
+            background: #fcfbf9;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .form-section {
+            display: none;
+            background: var(--bg-card);
+            padding: 3rem;
+            border-radius: 2px;
+            box-shadow: 0 10px 40px var(--shadow);
+            margin-bottom: 4rem;
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .preview-container {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 500px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(42, 37, 32, 0.12);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #ffffff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .optional {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 300;
+            margin-left: 0.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 1rem 2rem;
+            border: 1px solid var(--accent);
+            background: transparent;
+            color: var(--accent);
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        button:hover {
+            background: var(--accent);
+            color: var(--bg-card);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 111, 71, 0.2);
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: var(--bg-card);
+        }
+
+        button.primary:hover {
+            background: #6f5835;
+            border-color: #6f5835;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 3rem;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 0.4s forwards;
+        }
+
+        .art-card {
+            background: var(--bg-card);
+            border-radius: 2px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: slideUp 0.6s ease forwards;
+        }
+
+        .art-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(42, 37, 32, 0.15);
+        }
+
+        .art-image-container {
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .art-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .art-info {
+            padding: 1.5rem;
+        }
+
+        .art-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .art-description {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .delete-btn {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            background: #d64545;
+            border-color: #d64545;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 300;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .upload-section,
+            .form-section {
+                padding: 2rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kunstgalerie</h1>
+            <p class="subtitle">Deine persönliche Sammlung</p>
+        </header>
+
+        <div class="upload-section" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">🎨</div>
+            <p class="upload-text">Kunstwerk hochladen</p>
+            <p class="upload-hint">Klicke hier oder ziehe ein Bild hierher</p>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="form-section" id="formSection">
+            <div class="preview-container">
+                <img id="previewImage" class="preview-image" alt="Vorschau">
+            </div>
+            
+            <div class="form-group">
+                <label for="artTitle">
+                    Titel
+                    <span class="optional">(optional)</span>
+                </label>
+                <input type="text" id="artTitle" placeholder="Ohne Titel">
+            </div>
+
+            <div class="form-group">
+                <label for="artDescription">
+                    Beschreibung
+                    <span class="optional">(optional)</span>
+                </label>
+                <textarea id="artDescription" placeholder="Beschreibe das Kunstwerk..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="cancelUpload()">Abbrechen</button>
+                <button class="primary" onclick="saveArtwork()">Hinzufügen</button>
+            </div>
+        </div>
+
+        <div id="gallery" class="gallery"></div>
+    </div>
+
+    <script>
+        let currentFile = null;
+        let artworks = JSON.parse(localStorage.getItem('artworks')) || [];
+
+        // File input handling
+        const fileInput = document.getElementById('fileInput');
+        const uploadSection = document.querySelector('.upload-section');
+        const formSection = document.getElementById('formSection');
+        const previewImage = document.getElementById('previewImage');
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag and drop
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.style.borderColor = 'var(--accent)';
+            uploadSection.style.background = '#fcfbf9';
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.style.borderColor = 'var(--border)';
+            uploadSection.style.background = 'var(--bg-card)';
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.style.borderColor = 'var(--border)';
+            uploadSection.style.background = 'var(--bg-card)';
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleFile(file);
+            }
+        });
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            currentFile = file;
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                formSection.classList.add('active');
+                uploadSection.style.display = 'none';
+                document.getElementById('artTitle').value = '';
+                document.getElementById('artDescription').value = '';
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function cancelUpload() {
+            formSection.classList.remove('active');
+            uploadSection.style.display = 'block';
+            currentFile = null;
+            fileInput.value = '';
+        }
+
+        function saveArtwork() {
+            if (!currentFile) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const artwork = {
+                    id: Date.now(),
+                    image: e.target.result,
+                    title: document.getElementById('artTitle').value || 'Ohne Titel',
+                    description: document.getElementById('artDescription').value || ''
+                };
+
+                artworks.unshift(artwork);
+                localStorage.setItem('artworks', JSON.stringify(artworks));
+                
+                cancelUpload();
+                displayGallery();
+            };
+            
+            reader.readAsDataURL(currentFile);
+        }
+
+        function deleteArtwork(id) {
+            if (confirm('Möchtest du dieses Kunstwerk wirklich löschen?')) {
+                artworks = artworks.filter(art => art.id !== id);
+                localStorage.setItem('artworks', JSON.stringify(artworks));
+                displayGallery();
+            }
+        }
+
+        function displayGallery() {
+            const gallery = document.getElementById('gallery');
+            
+            if (artworks.length === 0) {
+                gallery.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🖼️</div>
+                        <p class="empty-state-text">Noch keine Kunstwerke in deiner Galerie</p>
+                    </div>
+                `;
+                return;
+            }
+
+            gallery.innerHTML = artworks.map((art, index) => `
+                <div class="art-card" style="animation-delay: ${index * 0.1}s">
+                    <div class="art-image-container">
+                        <img src="${art.image}" alt="${art.title}" class="art-image">
+                    </div>
+                    <div class="art-info">
+                        <h3 class="art-title">${art.title}</h3>
+                        ${art.description ? `<p class="art-description">${art.description}</p>` : ''}
+                        <button class="delete-btn" onclick="deleteArtwork(${art.id})">Löschen</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initial display
+        displayGallery();
+    </script>
+</body>
+</html>
